@@ -37,6 +37,12 @@ exactly sized media as editable HTML/CSS rendered in a browser. Image generation
 is an optional source for visual ingredients; final typography and composition
 remain deterministic and reusable.
 
+### `gh-pr-rollout-status`
+
+Shares DEV deployment, testing, and applicable production rollout progress on
+your GitHub PRs. It keeps the current status visible and folds longer checklists
+and supporting evidence into expandable sections.
+
 ### `orchestrate` (Codex-specific)
 
 Coordinates bounded independent assignments with Codex subagents while keeping
@@ -72,6 +78,12 @@ npx skills add Orlando-Villanueva/orlando-agent-skills --skill explain-branch
 
 ```sh
 npx skills add Orlando-Villanueva/orlando-agent-skills --skill html-media-design
+```
+
+### `gh-pr-rollout-status`
+
+```sh
+npx skills add Orlando-Villanueva/orlando-agent-skills --skill gh-pr-rollout-status
 ```
 
 ### `orchestrate` (Codex-specific)
