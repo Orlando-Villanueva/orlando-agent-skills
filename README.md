@@ -37,6 +37,11 @@ exactly sized media as editable HTML/CSS rendered in a browser. Image generation
 is an optional source for visual ingredients; final typography and composition
 remain deterministic and reusable.
 
+### `gh-pr-description-updater`
+
+Creates or refreshes a GitHub PR description using the actual diff, linked
+Jira requirements when accessible, and the repository's PR template.
+
 ### `gh-pr-rollout-status`
 
 Shares DEV deployment, testing, and applicable production rollout progress on
@@ -78,6 +83,12 @@ npx skills add Orlando-Villanueva/orlando-agent-skills --skill explain-branch
 
 ```sh
 npx skills add Orlando-Villanueva/orlando-agent-skills --skill html-media-design
+```
+
+### `gh-pr-description-updater`
+
+```sh
+npx skills add Orlando-Villanueva/orlando-agent-skills --skill gh-pr-description-updater
 ```
 
 ### `gh-pr-rollout-status`

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Description Updater"
+  short_description: "Generate and apply PR descriptions from Jira + git diff"
+  default_prompt: "Use $gh-pr-description-updater to update the current PR description using its actual base branch and linked Jira requirements."
