@@ -23,6 +23,12 @@ When it clarifies the change, give a concrete trigger and the previous versus re
 
 Explain material merge or deployment risks in the relevant template section or beside the affected behavior: who or what could be affected, whether rollback is straightforward, and any irreversible data changes, ordering requirements, or external dependencies. Derive these from the inspected changes; avoid generic risk labels, mandatory risk sections, and unsupported assurances that a change is safe.
 
+### Point reviewers to the implementation
+
+Add a compact **Review focus** note within the existing summary or changes section. Report the core implementation’s added and deleted line counts (`+N / −M`) from the same PR comparison used above, then name the few changed files reviewers should open first. Use repository-relative paths and link to the files in the PR diff when their links can be verified. A short phrase per file is enough to explain where the behavior changes.
+
+Base the count on the files that deliver the requested outcome. Exclude supporting docs, SDLC plans and reports, tests, and generated output when they only support the implementation. Include those files when they directly deliver the requested change, such as Markdown in a documentation PR or tests in a test-only PR. When supporting changes make up most of the diff, give the full PR’s +/- totals alongside the core counts for context. Keep the note to a sentence or a few bullets.
+
 ### Keep local validation out of the PR body
 
 Do not include local test, lint, formatting or static-analysis results, command inventories, counts, pass/fail status, local environment/tooling failures, or local agent/self-review outcomes. CI and PR reviewers provide validation evidence. This description workflow does not run local checks merely to populate the body. You may describe added or changed test coverage as part of the implementation, without reporting execution results. Keep material product limitations, deployment requirements and remaining scope separate from validation history.
