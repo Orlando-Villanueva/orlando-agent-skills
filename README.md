@@ -25,10 +25,11 @@ from any sufficiently clear request or issue.
 
 ### `explain-branch`
 
-Explains a local feature branch or its checked-out working-tree changes from
-user-visible behavior through the relevant code paths and tests. It is for
-teaching-oriented implementation walkthroughs, rather than defect-first review
-or repair work.
+Walks through a GitHub pull request or local branch from user-visible behavior
+to code paths and tests. Pass a PR URL, `owner/repo#123`, `#123`, or a local
+branch name. With no argument, `$explain-branch` uses the PR under discussion
+or falls back to the checked-out branch and its working-tree changes.
+PR walkthroughs require no local checkout.
 
 ### `html-media-design`
 

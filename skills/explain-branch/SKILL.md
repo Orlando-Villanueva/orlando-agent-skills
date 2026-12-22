@@ -1,6 +1,6 @@
 ---
 name: explain-branch
-description: Explain how a local Git feature branch or current working-tree implementation works, from user-visible behavior through its important code paths and tests. Use for teaching-oriented branch walkthroughs and implementation handoffs; do not use for defect-first reviews, code-quality audits, or requests to fix the branch.
+description: Explain how a GitHub pull request (including one already in the conversation), local Git branch, or current working-tree implementation works, from user-visible behavior through its important code paths and tests. Use for teaching-oriented branch walkthroughs and implementation handoffs; do not use for defect-first reviews, code-quality audits, or requests to fix the branch.
 ---
 
 # Explain Branch
@@ -9,17 +9,34 @@ Teach the user how the selected implementation works. Connect product behavior t
 
 ## Invocation
 
-Accept at most one optional argument:
+Remain read-only. Do not change Git state, fetch Git objects, switch branches, edit files, or publish anything.
+
+Accept one optional target, either as an argument or in the user's request:
 
 ```text
-$explain-branch [local-branch]
+$explain-branch
+$explain-branch https://github.com/owner/repo/pull/123
+$explain-branch owner/repo#123
+$explain-branch #123
+$explain-branch feature/example
 ```
 
-Treat any supplied value as an exact local branch name. If more than one argument is supplied, explain the accepted form and stop successfully.
+## Choose the target
 
-## Resolve the target without changing Git state
+1. Honor an explicit target first. An explicit request for the current branch or working tree selects local mode even during a PR discussion. Treat a bare number as a PR number unless it also names a local branch, in which case ask which one the user means. Resolve an unqualified PR number from the conversation's clear repository or the local GitHub origin. Ask if the repository is ambiguous.
+2. With no target, use the single PR clearly under discussion, including an attached PR or the PR just reviewed. Ignore incidental links and superseded topics. If multiple PRs are plausible, ask which one to explain.
+3. Otherwise use the current local branch. No PR lookup is needed for local mode.
 
-Remain read-only. Do not fetch, checkout, switch, create, edit, format, commit, push, or publish anything.
+## GitHub pull request
+
+A PR works without a local clone or branch, including from a clean default branch or detached HEAD. Never silently substitute the checkout when PR access fails.
+
+1. Prefer the GitHub connector. Use read-only GitHub CLI operations such as `gh pr view`, `gh pr diff`, and `gh api` for gaps. Resolve the canonical PR URL, description, base branch and SHA, head repository and SHA, and changed-file count. Refresh these even after an earlier review.
+2. Inspect the full PR diff from the merge base to the head. Check file counts, pagination and truncated or missing patches. Read surrounding source and repository instructions at the head SHA, using the head repository for forks. Use the merge base for removed code and before/after comparisons. If the exact commits already exist locally, `git diff <base-sha>...<head-sha>` and `git show <head-sha>:<path>` are equivalent read-only options. Exclude local edits.
+3. Recheck the revisions after reading live PR data. If they changed, refresh affected evidence before explaining. If source is unavailable, identify the gap and request the missing access or diff when needed. Label partial coverage explicitly.
+4. Link the PR, identify the explained head SHA and base branch, and use GitHub permalinks to the inspected revision and lines. Distinguish CI results for that revision from author-reported checks and your own observations.
+
+## Local branch or working tree
 
 1. Confirm the current directory is a Git worktree. If not, ask the user to run the skill in a repository.
 2. Detect the default branch from the local `refs/remotes/origin/HEAD` symbolic ref. If unavailable, fall back to a local `main` branch, then a local `master` branch. If none can be resolved, explain that the comparison base could not be determined and stop.
@@ -81,7 +98,7 @@ Plain-text arrows or ASCII art must not substitute for a useful rendered diagram
 Then walk through the implementation in runtime or data-flow order:
 
 - group files by responsibility rather than listing every changed file;
-- highlight only the core files and link to exact local paths and relevant line numbers;
+- highlight the core files and link to relevant lines using PR permalinks or exact local paths for the checked-out branch. For other local branches, cite the revision and path;
 - quote small, central code blocks rather than reproducing large sections;
 - trace what each important block does, why its boundary or abstraction exists, and what it passes to the next stage;
 - connect validation, state, persistence, configuration, authentication, error handling, and external boundaries when they actually participate;
