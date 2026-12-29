@@ -5,7 +5,7 @@ description: Explain how a GitHub pull request (including one already in the con
 
 # Explain Branch
 
-Teach the user how the selected implementation works. Connect product behavior to the code that produces it, without turning the walkthrough into a review.
+Give an experienced developer a compact explanation of what changed, why it matters, and how the code makes it work. Inspect the full diff even when the answer is short.
 
 ## Invocation
 
@@ -59,56 +59,15 @@ Identify the branch's central behavior and organize the explanation around how i
 
 Do not hunt for defects, assign severities, give a quality verdict, or recommend unsolicited fixes. If behavior is surprising, explain factually what the code does and where that behavior comes from.
 
-## Reinforce the developer's mental model
+## Write a compact walkthrough
 
-Assume the user is an experienced developer who wants to remain actively involved in AI-generated implementation. Do not teach basic programming or define familiar artifacts such as controllers, services, routes, components, migrations, or tests unless their use here is unusual.
+Scale the answer to the number of distinct behavior changes. A small fix in a complex system is still a small fix. Aim for 80–150 words for one focused change, 150–300 for a typical branch, and up to 450 for several interacting changes. These are ceilings to aim under, not quotas. Expand when the user asks for a deep dive, and keep follow-ups focused on the requested part.
 
-Explain the implementation in two passes when useful:
+- Open with the practical effect and the problem it solves. Put the PR link, short head SHA and base branch together on one line when applicable.
+- Trace the changed path once in execution order. Explain the key decision or mechanism and why it works. Group repeated edits that serve the same purpose. Include existing architecture only where it explains the change, a consequential edge case, or an important guarantee.
+- Link the most useful source lines inline. Use revision permalinks for PRs, exact local paths for the checkout, or revision and path for another local branch. Inspect every file but omit routine wiring, unchanged internals and file inventories from the answer. Clearly distinguish applicable uncommitted work.
+- Close with a sentence on what the relevant tests demonstrate and any material verification gap. Distinguish coverage from observed results, author reports and CI. Never imply a check ran without evidence.
 
-1. Establish the architectural map: where the behavior begins, how control and data move, which layer owns each decision, and where the important boundaries are.
-2. Trace the core implementation closely enough that the user can follow its meaningful conditions, transformations, state changes, and failure paths without reconstructing them from the diff.
+Use short paragraphs or a few bullets. Skip numbered sections for small changes. Prefer inline code. For complex flows, use one small example, snippet or rendered diagram only when it replaces a longer explanation. Avoid repeating the same point in a diagram, prose and a closing recap. Omit generic tutorials, unrelated review findings, and lists of unaffected areas.
 
-Reinforce engineering concepts through their role in this code. Name relevant concepts such as separation of concerns, dependency injection, state ownership, transactional boundaries, invariants, or defense in depth, then explain why each matters here and what tradeoff or boundary it creates. Repeat a concept concisely when it helps preserve the mental model; do not assume a prior walkthrough made repetition unnecessary.
-
-Prefer peer-level explanations such as “this controller keeps HTTP concerns at the boundary and delegates account resolution.” Avoid generic definitions such as “a controller handles HTTP requests.” Do not merely report that a file or method was added: explain why this implementation needs it, what responsibility it owns, and how it connects to the rest of the flow.
-
-## Calibrate depth by importance
-
-Account for every changed file, but classify it by its importance to understanding the branch:
-
-- **Core:** behavior-defining execution paths, state transitions, business rules, interfaces, and security or data-integrity boundaries. Walk these through closely and explain the important lines and conditions in execution order.
-- **Supporting:** configuration, wiring, schemas, types, migrations, resources, and tests that enable or constrain the core behavior. Explain their architectural role and the relevant changes without narrating routine syntax.
-- **Mechanical:** generated files, lockfiles, snapshots, formatting, and repetitive changes. Summarize these unless a specific change affects behavior.
-
-Spend the most attention on the smallest set of changes the user must understand to reason confidently about the feature. Explicitly account for summarized files so the user knows they were inspected rather than overlooked. “Line by line” means tracing meaningful behavior and decisions, not reciting imports, braces, type annotations, or generated output.
-
-## Write the walkthrough
-
-Lead with a short statement of what the branch makes possible for the user or system, followed by what it does not implement.
-
-When multiple stages, components, or systems interact and a diagram materially helps explain the implementation, include a rendered diagram before discussing details. Skip diagrams for simple changes. Choose the simplest useful format:
-
-- Use Mermaid for static architecture, request flows, sequences, and state transitions.
-- Use the Visualize plugin, when available, when interaction helps explain timing, branches, or changing state. It is optional, not a dependency; use Mermaid when a static diagram is sufficient.
-
-Build the diagram from inspected source, using repository and domain terminology. Show relevant boundaries such as browser/backend, synchronous/queued work, and persistence. Distinguish existing behavior from behavior added by the branch when that matters, keeping committed and applicable working-tree changes separate. Use the diagram as a map for the code walkthrough, without replacing the explanation or duplicating it.
-
-Plain-text arrows or ASCII art must not substitute for a useful rendered diagram. If rendering is unavailable, explain the flow in clear prose and state the limitation briefly.
-
-Then walk through the implementation in runtime or data-flow order:
-
-- group files by responsibility rather than listing every changed file;
-- highlight the core files and link to relevant lines using PR permalinks or exact local paths for the checked-out branch. For other local branches, cite the revision and path;
-- quote small, central code blocks rather than reproducing large sections;
-- trace what each important block does, why its boundary or abstraction exists, and what it passes to the next stage;
-- connect validation, state, persistence, configuration, authentication, error handling, and external boundaries when they actually participate;
-- explain how the change reuses or alters existing application behavior;
-- use precise, plain language at an experienced-developer level, explaining unfamiliar or unusually applied concepts in context.
-
-Treat tests as executable examples of the behavioral contract. Explain the important scenarios they cover and what those scenarios demonstrate. Distinguish clearly among:
-
-- test or verification code merely present in the branch;
-- checks actually executed during this walkthrough;
-- manual, device, deployment, or external validation.
-
-Never claim a check passed unless its result was observed in the current task or provided as trustworthy evidence. End with concise sections for verification evidence and for work that is not included or remains outstanding. If the selected branch has applicable uncommitted work, remind the user which explained behavior is not yet committed.
+Before sending, check that the reader can explain the effect, the mechanism and the evidence. Cut anything that adds no new understanding.
